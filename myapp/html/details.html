@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} | OnlineShop{% endblock %}
+{% block meta_description %}{{ product.name }} - {{ product.brand }} - {{ product.price }} TL. {{ product.description|truncatechars:150 }}{% endblock %}
+{% block meta_keywords %}{{ product.name }}, {{ product.brand }}, {{ product.category.name }}, online alışveriş{% endblock %}
+{% block og_title %}{{ product.name }} | OnlineShop{% endblock %}
+{% block og_description %}{{ product.description|truncatechars:200 }}{% endblock %}
+{% if product.image %}{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}{% endblock %}{% endif %}
+
+{% block content %}
+<main class="pt-[70px] bg-slate-50/30 min-h-screen">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Breadcrumbs -->
+    <nav class="flex mb-8 text-xs font-bold uppercase tracking-widest text-slate-400 group" aria-label="Breadcrumb">
+        <ol class="flex items-center space-x-2 p-0 m-0 list-none">
+            <li><a href="{% url 'index' %}" class="hover:text-primary transition-colors text-decoration-none text-slate-400">Ana Sayfa</a></li>
+            <li><span class="material-icons-round text-sm mx-1">chevron_right</span></li>
+            <li><a href="{% url 'category_list' product.category.slug %}" class="hover:text-primary transition-colors text-decoration-none text-slate-400">{{ product.category.name }}</a></li>
+            <li><span class="material-icons-round text-sm mx-1 text-slate-300">chevron_right</span></li>
+            <li class="text-slate-900">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
+        <!-- Product Images (Left) -->
+        <div class="lg:col-span-5 lg:sticky lg:top-[120px]">
+            <div class="relative aspect-square bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/50 flex items-center justify-center p-12 overflow-hidden group">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="w-full h-full object-contain drop-shadow-2xl transition-transform duration-700 group-hover:scale-110" alt="{{ product.name }}" id="mainProductImage" />
+                {% else %}
+                    <img src="{% static 'images/default.jpg' %}" class="w-full h-full object-contain" alt="Görsel Yok" />
+                {% endif %}
+                
+                <!-- Zoom Indicator icon -->
+                <div class="absolute bottom-6 right-6 w-10 h-10 rounded-full bg-white/80 backdrop-blur-md flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span class="material-icons-round text-slate-400">zoom_in</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Specs (Right) -->
+        <div class="lg:col-span-7 space-y-10">
+            <div class="space-y-4">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 bg-slate-100 rounded-full text-[10px] font-black uppercase tracking-widest text-slate-500">{{ product.brand }}</span>
+                    {% if product.stock > 0 %}
+                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full uppercase tracking-widest">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> Stokta Var
+                        </span>
+                    {% else %}
+                        <span class="text-[10px] font-bold text-red-600 bg-red-50 px-3 py-1 rounded-full uppercase tracking-widest">Stokta Yok</span>
+                    {% endif %}
+                </div>
+                
+                <h1 class="text-4xl lg:text-5xl font-display font-black text-slate-900 leading-tight m-0">
+                    {{ product.name }}
+                </h1>
+                
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center text-warning">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= avg_rating|default:0 %}
+                                <span class="material-icons-round text-lg">star</span>
+                            {% else %}
+                                <span class="material-icons-round text-lg text-slate-200">star</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="text-sm font-bold text-slate-400">({{ reviews.count }} Değerlendirme)</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-xl shadow-slate-100/30 overflow-hidden">
+
+                <!-- Fiyat Alanı -->
+                <div class="px-8 pt-8 pb-6 border-b border-slate-50">
+                    <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Satış Fiyatı</p>
+                    <div class="flex items-end gap-3">
+                        <span class="text-5xl font-display font-black text-slate-900 leading-none">{{ product.price }}</span>
+                        <span class="text-2xl font-bold text-primary mb-1">TL</span>
+                    </div>
+                </div>
+
+                <!-- Butonlar -->
+                <div class="px-8 py-6 flex gap-3">
+                    {% if product.stock > 0 %}
+                    <button data-ajax-cart data-url="{% url 'add_to_cart' product.id %}" data-name="{{ product.name }}" class="flex-grow bg-primary hover:bg-blue-600 text-white font-bold py-3 rounded-2xl transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2 text-[11px] uppercase tracking-widest group active:scale-[0.98] border-0 cursor-pointer">
+                        <span class="material-icons-round text-base group-hover:scale-110 transition-transform">shopping_cart</span>
+                        Sepete Ekle
+                    </button>
+                    {% else %}
+                    <div class="flex-grow bg-slate-100 text-slate-400 font-bold py-3 rounded-2xl flex items-center justify-center gap-2 text-[11px] uppercase tracking-widest cursor-not-allowed">
+                        <span class="material-icons-round text-base">remove_shopping_cart</span>
+                        Stokta Yok
+                    </div>
+                    {% endif %}
+
+                    <a href="{% url 'toggle_favorite' product.id %}?next={{ request.path }}" class="w-12 h-12 flex items-center justify-center rounded-2xl border-2 transition-all text-decoration-none active:scale-90 flex-shrink-0
+                        {% if is_favorite %}border-red-200 bg-red-50 text-red-500 hover:bg-red-100{% else %}border-slate-100 text-slate-300 hover:border-red-200 hover:text-red-500 hover:bg-red-50{% endif %}">
+                        <span class="material-icons-round text-xl">{% if is_favorite %}favorite{% else %}favorite_border{% endif %}</span>
+                    </a>
+                </div>
+
+                <!-- Alt bilgi şeridi -->
+                <div class="px-8 py-5 bg-slate-50/60 border-t border-slate-100 grid grid-cols-3 divide-x divide-slate-100">
+                    <div class="flex flex-col items-center gap-1.5 pr-4">
+                        <span class="material-icons-round text-primary text-lg">payments</span>
+                        <span class="text-[9px] font-black uppercase tracking-wider text-slate-400 text-center">Kapıda Ödeme</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5 px-4">
+                        <span class="material-icons-round text-primary text-lg">local_shipping</span>
+                        <span class="text-[9px] font-black uppercase tracking-wider text-slate-400 text-center">Hızlı Kargo</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5 pl-4">
+                        <span class="material-icons-round text-primary text-lg">replay</span>
+                        <span class="text-[9px] font-black uppercase tracking-wider text-slate-400 text-center">14 Gün İade</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-4 m-0">Ürün Açıklaması</h3>
+                <div class="text-slate-600 leading-loose text-sm p-2">
+                    {{ product.description|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="mt-32">
+        <div class="flex items-baseline gap-4 mb-12">
+            <h2 class="text-3xl font-display font-black text-slate-900 m-0">Kullanıcı Yorumları</h2>
+            <div class="flex-grow h-px bg-slate-100"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
+            <!-- Review Stats & Form -->
+            <div class="lg:col-span-4 space-y-8">
+                <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl shadow-slate-100/20 text-center">
+                    {% if avg_rating %}
+                        <div class="text-7xl font-display font-black text-slate-900 mb-2">{{ avg_rating }}</div>
+                        <div class="flex justify-center text-warning mb-4">
+                            {% for i in "12345" %}
+                                <span class="material-icons-round">star</span>
+                            {% endfor %}
+                        </div>
+                        <div class="text-sm font-bold text-slate-400 uppercase tracking-widest">Ortalama Puan</div>
+                    {% else %}
+                        <div class="text-slate-400 italic py-8">Henüz puanlama yapılmamış.</div>
+                    {% endif %}
+                </div>
+
+                {% if user.is_authenticated %}
+                <div class="bg-white border border-slate-100 p-8 rounded-3xl shadow-xl shadow-slate-100/20">
+                    <h4 class="text-xl font-bold mb-6 text-slate-900">{% if user_review %}Yorumu Düzenle{% else %}Deneyimini Paylaş{% endif %}</h4>
+                    <form method="POST" action="{% url 'add_review' product.slug %}" class="space-y-5 m-0">
+                        {% csrf_token %}
+                        <div>
+                            <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 ml-2">Puanın</label>
+                            <select name="rating" class="w-full bg-white border-slate-200 text-slate-900 rounded-xl py-3 px-4 focus:ring-primary focus:border-primary text-sm transition-all outline-none">
+                                {% for i in "54321" %}
+                                <option value="{{ i }}" {% if user_review.rating == i|add:0 %}selected{% endif %}>{{ i }} Yıldız</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 ml-2">Yorumun</label>
+                            <textarea name="comment" class="w-full bg-white border-slate-200 text-slate-900 rounded-xl py-4 px-4 focus:ring-primary focus:border-primary text-sm min-h-[120px] transition-all outline-none" placeholder="Ürün beklentilerini karşıladı mı?">{{ user_review.comment|default:'' }}</textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-primary/20 border-0 active:scale-95 text-[11px] uppercase tracking-[0.2em] cursor-pointer">
+                            {% if user_review %}Yorumu Güncelle{% else %}Yorumu Gönder{% endif %}
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="bg-slate-50 p-8 rounded-3xl text-center border-2 border-dashed border-slate-200">
+                    <p class="text-slate-500 font-medium mb-4 text-sm">Yorum yapmak için üye olmalısınız.</p>
+                    <a href="{% url 'user_account' %}" class="inline-block bg-white border border-slate-200 text-slate-900 font-bold px-8 py-3 rounded-full text-xs uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-all text-decoration-none">Giriş Yap</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Review List -->
+            <div class="lg:col-span-8 space-y-6">
+                {% if reviews %}
+                    {% for review in reviews %}
+                    <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-lg shadow-slate-100/20 hover:shadow-xl transition-all duration-300">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center font-bold text-primary">
+                                    {{ review.user.username|make_list|first|upper }}
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-900 text-sm">{{ review.user.first_name|default:review.user.username }}</div>
+                                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{{ review.created_at|date:"d F Y" }}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center text-warning">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <span class="material-icons-round text-sm">star</span>
+                                    {% else %}
+                                        <span class="material-icons-round text-sm text-slate-200">star</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <p class="text-slate-600 text-sm leading-loose m-0 p-2">{{ review.comment }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+                        <span class="material-icons-round text-5xl text-slate-200 mb-4">rate_review</span>
+                        <p class="text-slate-400 font-medium">Henüz yorum yapılmamış. İlk yorumu sen yap!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <!-- Benzer Ürünler -->
+    {% if similar_products %}
+    <div class="mt-24">
+        <div class="flex items-baseline gap-4 mb-10">
+            <h2 class="text-2xl font-display font-black text-slate-900 m-0">Benzer Ürünler</h2>
+            <div class="flex-grow h-px bg-slate-100"></div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {% for p in similar_products %}
+            <a href="{% url 'product_detail' p.slug %}" class="text-decoration-none group">
+                <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="aspect-square bg-slate-50 rounded-2xl flex items-center justify-center p-4 mb-4 overflow-hidden">
+                        {% if p.image %}
+                        <img src="{{ p.image.url }}" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500">
+                        {% else %}
+                        <span class="material-icons-round text-slate-200 text-4xl">image_not_supported</span>
+                        {% endif %}
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-800 m-0 line-clamp-2 group-hover:text-primary transition-colors">{{ p.name }}</h4>
+                    <p class="text-sm font-display font-black text-slate-900 mt-2 m-0">{{ p.price }} <span class="text-[10px] text-primary font-bold">TL</span></p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Son Görüntülenenler -->
+    {% if recent_products %}
+    <div class="mt-24">
+        <div class="flex items-baseline gap-4 mb-10">
+            <h2 class="text-2xl font-display font-black text-slate-900 m-0">Son Baktıklarınız</h2>
+            <div class="flex-grow h-px bg-slate-100"></div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {% for p in recent_products %}
+            <a href="{% url 'product_detail' p.slug %}" class="text-decoration-none group">
+                <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="aspect-square bg-slate-50 rounded-2xl flex items-center justify-center p-4 mb-4 overflow-hidden">
+                        {% if p.image %}
+                        <img src="{{ p.image.url }}" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500">
+                        {% else %}
+                        <span class="material-icons-round text-slate-200 text-4xl">image_not_supported</span>
+                        {% endif %}
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-800 m-0 line-clamp-2 group-hover:text-primary transition-colors">{{ p.name }}</h4>
+                    <p class="text-sm font-display font-black text-slate-900 mt-2 m-0">{{ p.price }} <span class="text-[10px] text-primary font-bold">TL</span></p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+</main>
+{% endblock content %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %} Sipariş Geçmişim | OnlineShop {% endblock %}
+
+{% block content %}
+<main class="min-h-screen bg-[#fdfdfd] pt-24 pb-20 px-4">
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row items-center justify-between mb-12 gap-6">
+            <div>
+                <nav class="flex mb-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400" aria-label="Breadcrumb">
+                    <a href="{% url 'index' %}" class="hover:text-primary transition-colors text-decoration-none mr-2">OnlineShop</a>
+                    <span class="mr-2">/</span>
+                    <span class="text-primary">Siparişlerim</span>
+                </nav>
+                <h1 class="text-3xl font-display font-black tracking-tight text-slate-900 m-0">Sipariş Geçmişim</h1>
+            </div>
+            <div class="bg-primary/10 px-6 py-3 rounded-2xl flex items-center gap-3">
+                <span class="material-icons-round text-primary">local_shipping</span>
+                <span class="text-xs font-bold text-primary uppercase tracking-widest">
+                    {% if orders %} {{ orders.count }} Sipariş {% else %} Henüz Sipariş Yok {% endif %}
+                </span>
+            </div>
+        </div>
+
+        {% if orders %}
+            <div class="grid grid-cols-1 gap-6">
+                {% for order in orders %}
+                <div class="group bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-100/30 overflow-hidden hover:shadow-2xl hover:border-primary/20 transition-all duration-500">
+                    <div class="p-8 flex flex-col lg:flex-row items-center justify-between gap-8">
+                        <!-- ID & Date -->
+                        <div class="flex items-center gap-6">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-50 flex flex-col items-center justify-center text-slate-400 group-hover:bg-primary group-hover:text-white transition-colors duration-500">
+                                <span class="material-icons-round text-2xl">receipt_long</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-black text-slate-900 m-0 mb-1 group-hover:text-primary transition-colors">#{{ order.id }}</h3>
+                                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest m-0">{{ order.created_at|date:"d F Y | H:i" }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Price & Status -->
+                        <div class="flex items-center gap-12">
+                            <div class="text-center md:text-left">
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Toplam Tutar</p>
+                                <p class="text-xl font-display font-black text-slate-900 m-0">{{ order.total_price }} <span class="text-sm font-bold text-primary">TL</span></p>
+                            </div>
+                            <div class="text-center md:text-left">
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Durum</p>
+                                {% if order.status == 'teslim_edildi' %}
+                                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-green-50 text-green-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-green-100">
+                                    <span class="material-icons-round text-xs">check_circle</span> Teslim Edildi
+                                </span>
+                                {% elif order.status == 'yolda' %}
+                                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-amber-50 text-amber-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-amber-100">
+                                    <span class="material-icons-round text-xs">directions_run</span> Yolda
+                                </span>
+                                {% elif order.status == 'kargoya_verildi' %}
+                                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-violet-50 text-violet-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-violet-100">
+                                    <span class="material-icons-round text-xs">local_shipping</span> Kargoya Verildi
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-blue-50 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-blue-100">
+                                    <span class="material-icons-round text-xs">inventory_2</span> Hazırlanıyor
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Action -->
+                        <div class="w-full lg:w-auto">
+                            <a href="{% url 'order_detail' order.id %}" class="block text-center px-8 py-3.5 bg-primary hover:bg-blue-600 text-white font-bold rounded-2xl transition-all shadow-lg shadow-primary/20 active:scale-95 text-[11px] uppercase tracking-[0.2em] text-decoration-none">
+                                Detayları İncele
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Empty State -->
+            <div class="bg-white rounded-[3rem] border-2 border-dashed border-slate-100 p-20 text-center">
+                <div class="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-8 text-slate-200">
+                    <span class="material-icons-round text-6xl">shopping_basket</span>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 mb-4">Henüz hiç sipariş vermemişsiniz.</h2>
+                <p class="text-slate-400 text-sm max-w-sm mx-auto mb-10">Teknolojinin en iyileri OnlineShop'ta seni bekliyor. İlk alışverişini hemen yapabilirsin.</p>
+                <a href="{% url 'index' %}" class="inline-block px-12 py-4 bg-primary hover:bg-blue-600 text-white font-bold rounded-2xl transition-all shadow-xl shadow-primary/20 text-xs uppercase tracking-[0.2em] text-decoration-none active:scale-95">
+                    Alışverişe Başla
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}
